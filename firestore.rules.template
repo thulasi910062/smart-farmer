@@ -1,0 +1,203 @@
+rules_version = '2';
+
+// SMART FARMER — Firestore Security Rules Template
+// Rename to firestore.rules and deploy after connecting your Firebase project.
+// Covers all 24 Smart Farmer collections with role-based access control and PII isolation.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && getUserRole() == 'admin';
+    }
+
+    function isFarmer() {
+      return isSignedIn() && getUserRole() == 'farmer';
+    }
+
+    function isBuyer() {
+      return isSignedIn() && getUserRole() == 'buyer';
+    }
+
+    // Core identity & unique mobile phone index (prevents duplicate phone registrations)
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+        && request.resource.data.role in ['farmer', 'buyer']
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if (isOwner(userId) && request.resource.data.role == resource.data.role) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /phoneRegistry/{phoneHash} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && !exists(/databases/$(database)/documents/phoneRegistry/$(phoneHash));
+      allow update, delete: if isAdmin();
+    }
+
+    // Private farmer & buyer profiles (exact phone & home address NOT publicly readable)
+    match /farmerProfiles/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if (isOwner(userId) && isFarmer()) || isAdmin();
+    }
+
+    match /buyerProfiles/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if (isOwner(userId) && isBuyer()) || isAdmin();
+    }
+
+    // Private farm operations
+    match /lands/{docId} {
+      allow read, write: if (isSignedIn() && resource.data.farmerId == request.auth.uid)
+        || (isSignedIn() && request.resource.data.farmerId == request.auth.uid)
+        || isAdmin();
+    }
+
+    match /farmMedia/{docId} {
+      allow read: if isSignedIn();
+      allow write: if (isFarmer() && request.resource.data.farmerId == request.auth.uid) || isAdmin();
+    }
+
+    match /crops/{docId} {
+      allow read, write: if (isSignedIn() && resource.data.farmerId == request.auth.uid)
+        || (isSignedIn() && request.resource.data.farmerId == request.auth.uid)
+        || isAdmin();
+    }
+
+    match /soilReports/{docId} {
+      allow read, write: if (isSignedIn() && resource.data.farmerId == request.auth.uid)
+        || (isSignedIn() && request.resource.data.farmerId == request.auth.uid)
+        || isAdmin();
+    }
+
+    match /farmingGuides/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /farmingTasks/{docId} {
+      allow read, write: if (isSignedIn() && resource.data.farmerId == request.auth.uid)
+        || (isSignedIn() && request.resource.data.farmerId == request.auth.uid)
+        || isAdmin();
+    }
+
+    match /cropHealth/{docId} {
+      allow read, write: if (isSignedIn() && resource.data.farmerId == request.auth.uid)
+        || (isSignedIn() && request.resource.data.farmerId == request.auth.uid)
+        || isAdmin();
+    }
+
+    // Public reference data & marketplace listings (must contain only district/mandal, never exact address/phone)
+    match /marketPrices/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /cropListings/{docId} {
+      allow read: if true;
+      allow create: if isFarmer() && request.resource.data.farmerId == request.auth.uid;
+      allow update: if (isFarmer() && resource.data.farmerId == request.auth.uid) || isAdmin();
+      allow delete: if (isFarmer() && resource.data.farmerId == request.auth.uid) || isAdmin();
+    }
+
+    match /buyerRequirements/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isBuyer() && request.resource.data.buyerId == request.auth.uid;
+      allow update, delete: if (isBuyer() && resource.data.buyerId == request.auth.uid) || isAdmin();
+    }
+
+    match /buyerOffers/{docId} {
+      allow read: if isSignedIn() && (resource.data.buyerId == request.auth.uid || resource.data.farmerId == request.auth.uid || isAdmin());
+      allow create: if isBuyer() && request.resource.data.buyerId == request.auth.uid;
+      allow update: if isSignedIn() && (resource.data.buyerId == request.auth.uid || resource.data.farmerId == request.auth.uid || isAdmin());
+    }
+
+    // Direct communication, agreements, payments, orders & disputes
+    match /videoCalls/{docId} {
+      allow read, write: if isSignedIn() && (
+        resource.data.farmerId == request.auth.uid ||
+        resource.data.buyerId == request.auth.uid ||
+        request.resource.data.farmerId == request.auth.uid ||
+        request.resource.data.buyerId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+
+    match /purchaseRequests/{docId} {
+      allow read, write: if isSignedIn() && (
+        resource.data.farmerId == request.auth.uid ||
+        resource.data.buyerId == request.auth.uid ||
+        request.resource.data.farmerId == request.auth.uid ||
+        request.resource.data.buyerId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+
+    match /agreements/{docId} {
+      allow read: if isSignedIn() && (resource.data.farmerId == request.auth.uid || resource.data.buyerId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && (request.resource.data.farmerId == request.auth.uid || request.resource.data.buyerId == request.auth.uid);
+      allow update: if isSignedIn() && (resource.data.farmerId == request.auth.uid || resource.data.buyerId == request.auth.uid || isAdmin());
+    }
+
+    match /agreementAcceptances/{docId} {
+      allow read: if isSignedIn() && (resource.data.farmerId == request.auth.uid || resource.data.buyerId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    match /payments/{docId} {
+      allow read: if isSignedIn() && (resource.data.farmerId == request.auth.uid || resource.data.buyerId == request.auth.uid || isAdmin());
+      allow create, update: if isAdmin(); // Financial records should be written by verified Cloud Functions / webhooks only
+    }
+
+    match /orders/{docId} {
+      allow read: if isSignedIn() && (resource.data.farmerId == request.auth.uid || resource.data.buyerId == request.auth.uid || isAdmin());
+      allow create, update: if isSignedIn() && (resource.data.farmerId == request.auth.uid || resource.data.buyerId == request.auth.uid || isAdmin());
+    }
+
+    match /cancellations/{docId} {
+      allow read, create: if isSignedIn() && (
+        resource.data.requestedBy == request.auth.uid ||
+        request.resource.data.requestedBy == request.auth.uid ||
+        isAdmin()
+      );
+      allow update: if isAdmin();
+    }
+
+    match /disputes/{docId} {
+      allow read, create: if isSignedIn() && (
+        resource.data.raisedBy == request.auth.uid ||
+        resource.data.againstUser == request.auth.uid ||
+        request.resource.data.raisedBy == request.auth.uid ||
+        isAdmin()
+      );
+      allow update: if isAdmin();
+    }
+
+    match /voiceInteractions/{docId} {
+      allow read, write: if isOwner(resource.data.userId) || isOwner(request.resource.data.userId) || isAdmin();
+    }
+
+    match /notifications/{docId} {
+      allow read, update: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn();
+    }
+
+    match /reviews/{docId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+  }
+}

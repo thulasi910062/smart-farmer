@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #174D32;
+  --color-forest-deep: #103824;
+  --color-forest-soft: #226643;
+  --color-leaf: #6EAA45;
+  --color-leaf-soft: #EEF5E7;
+  --color-cream: #F5F4EC;
+  --color-cream-dark: #EAE8DA;
+  --color-harvest: #E9A23B;
+  --color-harvest-soft: #FDF4E3;
+  --color-ink: #17281E;
+  --color-ink-muted: #526358;
+
+  --font-display: "Outfit", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-sans: "DM Sans", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #F5F4EC;
+    color: #17281E;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  h1, h2 {
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #174D32;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

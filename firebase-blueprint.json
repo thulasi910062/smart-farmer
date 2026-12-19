@@ -1,0 +1,300 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account and profile data for farmers, buyers, and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["farmer", "buyer", "admin"] },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "maskedPhone": { "type": "string", "maxLength": 32 },
+        "verified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "pending", "suspended"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "te"] },
+        "village": { "type": "string", "maxLength": 80 },
+        "mandal": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "pinCode": { "type": "string", "maxLength": 10 },
+        "address": { "type": "string", "maxLength": 200 },
+        "landOwnership": { "type": "string", "enum": ["owned", "leased", "mixed"] },
+        "landAreaAcres": { "type": "number" },
+        "businessName": { "type": "string", "maxLength": 120 },
+        "businessAddress": { "type": "string", "maxLength": 200 },
+        "buyerType": { "type": "string", "enum": ["wholesaler", "retailer", "processor", "exporter", "fpo"] },
+        "purchasePurpose": { "type": "string", "maxLength": 200 },
+        "requiredQuantity": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "fullName", "maskedPhone", "verified", "status", "preferredLanguage", "createdAt"]
+    },
+    "CropListing": {
+      "title": "CropListing",
+      "description": "Public agricultural marketplace listing containing no private phone or exact street address.",
+      "type": "object",
+      "properties": {
+        "farmerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "cropName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "variety": { "type": "string", "maxLength": 80 },
+        "quantityQuintals": { "type": "number" },
+        "askingPricePerQuintal": { "type": "number" },
+        "marketReferencePrice": { "type": "number" },
+        "referencePriceIsDemo": { "type": "boolean" },
+        "qualityGrade": { "type": "string", "enum": ["Grade A", "Grade B", "Organic Certified", "Standard"] },
+        "harvestDate": { "type": "string", "maxLength": 20 },
+        "isUpcomingHarvest": { "type": "boolean" },
+        "villageArea": { "type": "string", "maxLength": 100 },
+        "district": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["active", "reserved", "sold", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["farmerId", "farmerName", "cropName", "quantityQuintals", "askingPricePerQuintal", "referencePriceIsDemo", "qualityGrade", "harvestDate", "isUpcomingHarvest", "district", "state", "status", "createdAt"]
+    },
+    "BuyerRequirement": {
+      "title": "BuyerRequirement",
+      "description": "Procurement requirement posted by a registered buyer.",
+      "type": "object",
+      "properties": {
+        "buyerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "cropName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "quantityQuintals": { "type": "number" },
+        "targetPricePerQuintal": { "type": "number" },
+        "qualityGrade": { "type": "string", "maxLength": 40 },
+        "deliveryDistrict": { "type": "string", "maxLength": 80 },
+        "neededBy": { "type": "string", "maxLength": 20 },
+        "purpose": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["open", "matched", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["buyerId", "buyerName", "cropName", "quantityQuintals", "targetPricePerQuintal", "status", "createdAt"]
+    },
+    "BuyerOffer": {
+      "title": "BuyerOffer",
+      "description": "Private purchase offer between a buyer and farmer.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cropName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "farmerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "farmerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "buyerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "buyerBusiness": { "type": "string", "maxLength": 120 },
+        "quantityQuintals": { "type": "number" },
+        "offeredPricePerQuintal": { "type": "number" },
+        "farmerCounterPrice": { "type": "number" },
+        "deliveryLocation": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "negotiating", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "cropName", "farmerId", "buyerId", "quantityQuintals", "offeredPricePerQuintal", "status", "createdAt"]
+    },
+    "AgreementRecord": {
+      "title": "AgreementRecord",
+      "description": "Versioned digital purchase agreement shared strictly between farmer and buyer.",
+      "type": "object",
+      "properties": {
+        "version": { "type": "number" },
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "farmerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "farmerName": { "type": "string", "maxLength": 120 },
+        "buyerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "buyerName": { "type": "string", "maxLength": 140 },
+        "cropName": { "type": "string", "maxLength": 80 },
+        "quantityQuintals": { "type": "number" },
+        "qualityGrade": { "type": "string", "maxLength": 40 },
+        "agreedPricePerQuintal": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "advanceAmount": { "type": "number" },
+        "deliveryDate": { "type": "string", "maxLength": 20 },
+        "deliveryLocation": { "type": "string", "maxLength": 160 },
+        "cancellationConditions": { "type": "string", "maxLength": 500 },
+        "refundTerms": { "type": "string", "maxLength": 500 },
+        "disputeResolution": { "type": "string", "maxLength": 500 },
+        "farmerAccepted": { "type": "boolean" },
+        "buyerAccepted": { "type": "boolean" },
+        "advancePaymentStatus": { "type": "string", "enum": ["pending", "integration_required", "paid_verified"] },
+        "status": { "type": "string", "enum": ["draft", "awaiting_acceptance", "accepted", "confirmed", "completed", "cancelled"] },
+        "auditTrail": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["version", "farmerId", "buyerId", "cropName", "quantityQuintals", "agreedPricePerQuintal", "totalAmount", "farmerAccepted", "buyerAccepted", "status", "createdAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Order summary tied to an agreement.",
+      "type": "object",
+      "properties": {
+        "agreementId": { "type": "string", "maxLength": 128 },
+        "farmerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "buyerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "cropName": { "type": "string", "maxLength": 80 },
+        "farmerName": { "type": "string", "maxLength": 120 },
+        "buyerName": { "type": "string", "maxLength": 120 },
+        "quantityQuintals": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "advancePaid": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "deliveryDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["booking_pending", "in_preparation", "in_transit", "delivered", "cancelled"] },
+        "paymentNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["agreementId", "farmerId", "buyerId", "cropName", "totalAmount", "status", "createdAt"]
+    },
+    "VideoCallRequest": {
+      "title": "VideoCallRequest",
+      "description": "Crop inspection call request between buyer and farmer.",
+      "type": "object",
+      "properties": {
+        "farmerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "farmerName": { "type": "string", "maxLength": 120 },
+        "buyerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "buyerName": { "type": "string", "maxLength": 120 },
+        "cropName": { "type": "string", "maxLength": 120 },
+        "scheduledTime": { "type": "string", "maxLength": 60 },
+        "purpose": { "type": "string", "maxLength": 250 },
+        "status": { "type": "string", "enum": ["requested", "accepted", "rejected", "ended"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["farmerId", "buyerId", "cropName", "scheduledTime", "status", "createdAt"]
+    },
+    "FarmExpense": {
+      "title": "FarmExpense",
+      "description": "Private expense record belonging to one farmer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 20 },
+        "cropName": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "enum": ["Seeds", "Fertilizer", "Irrigation", "Labor", "Machinery", "Transport", "Packaging"] },
+        "amount": { "type": "number" },
+        "note": { "type": "string", "maxLength": 250 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "cropName", "category", "amount", "createdAt"]
+    },
+    "FarmTask": {
+      "title": "FarmTask",
+      "description": "Private crop calendar task belonging to one farmer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 180 },
+        "cropName": { "type": "string", "maxLength": 80 },
+        "stage": { "type": "string", "maxLength": 80 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "priority": { "type": "string", "enum": ["high", "normal"] },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "cropName", "dueDate", "completed", "createdAt"]
+    },
+    "SoilReport": {
+      "title": "SoilReport",
+      "description": "Private soil report summary belonging to one farmer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 20 },
+        "plotName": { "type": "string", "maxLength": 120 },
+        "soilType": { "type": "string", "maxLength": 80 },
+        "ph": { "type": "number" },
+        "nitrogen": { "type": "number" },
+        "phosphorus": { "type": "number" },
+        "potassium": { "type": "number" },
+        "organicCarbon": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "plotName", "soilType", "ph", "createdAt"]
+    },
+    "DisputeRecord": {
+      "title": "DisputeRecord",
+      "description": "Dispute escalation reviewed by platform administrators.",
+      "type": "object",
+      "properties": {
+        "agreementId": { "type": "string", "maxLength": 128 },
+        "raisedById": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "raisedBy": { "type": "string", "maxLength": 120 },
+        "againstParty": { "type": "string", "maxLength": 120 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "under_review", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["agreementId", "raisedById", "reason", "status", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User notification document scoped to recipient UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account and profile data."
+    },
+    "/cropListings/{listingId}": {
+      "schema": { "$ref": "#/entities/CropListing" },
+      "description": "Public marketplace listings (district-level only, no private phone/address)."
+    },
+    "/buyerRequirements/{reqId}": {
+      "schema": { "$ref": "#/entities/BuyerRequirement" },
+      "description": "Buyer procurement requirements."
+    },
+    "/buyerOffers/{offerId}": {
+      "schema": { "$ref": "#/entities/BuyerOffer" },
+      "description": "Offers strictly readable by participating farmer, buyer, or admin."
+    },
+    "/agreements/{agreementId}": {
+      "schema": { "$ref": "#/entities/AgreementRecord" },
+      "description": "Digital purchase agreements scoped to farmerId, buyerId, or admin."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Order records linked to agreements."
+    },
+    "/videoCalls/{callId}": {
+      "schema": { "$ref": "#/entities/VideoCallRequest" },
+      "description": "Video inspection call requests."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/FarmExpense" },
+      "description": "Private farmer expense tracking records."
+    },
+    "/farmingTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/FarmTask" },
+      "description": "Private farmer crop calendar tasks."
+    },
+    "/soilReports/{reportId}": {
+      "schema": { "$ref": "#/entities/SoilReport" },
+      "description": "Private farmer soil analysis records."
+    },
+    "/disputes/{disputeId}": {
+      "schema": { "$ref": "#/entities/DisputeRecord" },
+      "description": "Disputes managed by administrators."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Private recipient notifications."
+    }
+  }
+}
